@@ -1,5 +1,5 @@
 // src/App.jsx
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -54,8 +54,15 @@ import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsAndConditionsPage from "./pages/TermsAndConditionsPage";
 
 function App() {
+  const [showSnow, setShowSnow] = useState(() => isChristmasSeason());
 
-  const showSnow = isChristmasSeason();
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const active = isChristmasSeason();
+      setShowSnow((prev) => (prev === active ? prev : active));
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <Router>
