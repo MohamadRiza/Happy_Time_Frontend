@@ -69,7 +69,7 @@ function App() {
       <div className="min-h-screen bg-black text-white">
         {showSnow && <Snowfall />}
         <TopInfoBar />
-        <Navbar />
+        <Navbar showChristmasDecor={showSnow} />
         <TawkToChat />
         <MobileChatButton />
         <ToastContainer 

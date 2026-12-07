@@ -27,17 +27,27 @@ const SEO = ({
       <meta name="author" content="Happy Time Pvt Ltd" />
 
       {/* Robots Control: Noindex for protected pages like Shop and Products */}
-      {noindex ? (
-        <>
-          <meta name="robots" content="noindex, nofollow, noimageindex, noarchive, nosnippet" />
-          <meta name="googlebot" content="noindex, nofollow, noimageindex, noarchive, nosnippet" />
-          <meta name="bingbot" content="noindex, nofollow, noimageindex, noarchive, nosnippet" />
-        </>
-      ) : (
-        <>
-          <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-          <meta name="googlebot" content="index, follow" />
-        </>
+      <meta
+        name="robots"
+        content={
+          noindex
+            ? 'noindex, nofollow, noimageindex, noarchive, nosnippet'
+            : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+        }
+      />
+      <meta
+        name="googlebot"
+        content={
+          noindex
+            ? 'noindex, nofollow, noimageindex, noarchive, nosnippet'
+            : 'index, follow'
+        }
+      />
+      {noindex && (
+        <meta
+          name="bingbot"
+          content="noindex, nofollow, noimageindex, noarchive, nosnippet"
+        />
       )}
       
       {/* Geo Location Tags for Local SEO */}

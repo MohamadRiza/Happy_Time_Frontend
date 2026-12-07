@@ -10,6 +10,8 @@ import {
   getAuthType,
   isCustomerAuthenticated
 } from '../utils/auth';
+import { isChristmasSeason } from '../utils/dateUtils';
+import { NavbarSnowBottom, SantaSleighLogoOrbit } from './NavbarChristmasDecor';
 
 const menuItems = [
   { name: "Home", path: "/", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
@@ -19,7 +21,7 @@ const menuItems = [
   { name: "Contact", path: "/contact", icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" }
 ];
 
-const Navbar = () => {
+const Navbar = ({ showChristmasDecor: showChristmasDecorProp }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [authType, setAuthType] = useState('guest');
   const [customer, setCustomer] = useState(null);
@@ -28,6 +30,8 @@ const Navbar = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [showSearch, setShowSearch] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [internalChristmasDecor, setInternalChristmasDecor] = useState(() => isChristmasSeason());
+  const showChristmasDecor = showChristmasDecorProp !== undefined ? showChristmasDecorProp : internalChristmasDecor;
   
   const location = useLocation();
   const navigate = useNavigate();
@@ -111,7 +115,13 @@ const Navbar = () => {
 
   useEffect(() => {
     checkAuthStatus();
-  }, []);
+    if (showChristmasDecorProp !== undefined) return;
+    const timer = setInterval(() => {
+      const active = isChristmasSeason();
+      setInternalChristmasDecor((prev) => (prev === active ? prev : active));
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [showChristmasDecorProp]);
 
   useEffect(() => {
     const handleAuthChange = () => checkAuthStatus();
@@ -178,21 +188,30 @@ const Navbar = () => {
     { name: "Contact", path: "/contact", icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" }
   ];
 
+  const logoImg = (
+    <img
+      src="/logo.png"
+      alt="Happy Time Logo"
+      className="h-14 w-auto object-contain transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-3"
+      loading="eager"
+    />
+  );
+
   return (
     <nav className="bg-black/90 text-white sticky top-0 z-50 relative">
       {/* Gold lighting effect */}
       <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+      {showChristmasDecor && <NavbarSnowBottom />}
       
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-20">
           {/* Logo + Brand */}
           <Link to="/" className="flex items-center gap-3 group">
-            <img
-              src="/logo.png"
-              alt="Happy Time Logo"
-              className="h-14 w-auto object-contain transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-3"
-              loading="eager"
-            />
+            {showChristmasDecor ? (
+              <SantaSleighLogoOrbit>{logoImg}</SantaSleighLogoOrbit>
+            ) : (
+              logoImg
+            )}
             <div className="leading-tight">
               <p className="glass-gold-text font-semibold text-lg tracking-wide transition-all duration-300 group-hover:tracking-widest">
                 Happy Time
@@ -617,7 +636,7 @@ const Navbar = () => {
         </div>
       )}
 
-      <style jsx>{`
+      <style>{`
         @keyframes slideDown {
           from {
             opacity: 0;
